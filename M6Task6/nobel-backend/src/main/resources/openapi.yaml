@@ -1,0 +1,119 @@
+openapi: 3.1.1
+info:
+  title: Nobel Prize API
+  version: 1.0.0
+  description: API for managing Nobel Prize laureates and favorites
+paths:
+  /auth/login:
+    post:
+      summary: User login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Returns JWT token
+  /prizes:
+    get:
+      summary: Get all prizes
+      security:
+        - auth-jwt: []
+      responses:
+        "200":
+          description: List of prizes
+  /prizes/{year}/{category}:
+    get:
+      summary: Get prize by year and category
+      parameters:
+        - name: year
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: category
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - auth-jwt: []
+      responses:
+        "200":
+          description: Prize details
+  /prizes/{year}/{category}/laureates:
+    get:
+      summary: Get laureates by year and category
+      parameters:
+        - name: year
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: category
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - auth-jwt: []
+      responses:
+        "200":
+          description: List of laureates
+  /users/me:
+    get:
+      summary: Get current user profile
+      security:
+        - auth-jwt: []
+      responses:
+        "200":
+          description: User profile
+  /users/me/prizes:
+    get:
+      summary: Get user's favorite prizes
+      security:
+        - auth-jwt: []
+      responses:
+        "200":
+          description: List of favorite prizes
+  /users/me/prizes/{prizeId}:
+    post:
+      summary: Add prize to favorites
+      parameters:
+        - name: prizeId
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - auth-jwt: []
+      responses:
+        "200":
+          description: Added to favorites
+    delete:
+      summary: Remove prize from favorites
+      parameters:
+        - name: prizeId
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - auth-jwt: []
+      responses:
+        "200":
+          description: Removed from favorites
+components:
+  securitySchemes:
+    auth-jwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT Bearer Authentication
